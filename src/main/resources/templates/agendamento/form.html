@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/layout :: layout(~{::head},~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='Confirmar Agendamento')}"></head>
+<body>
+<main>
+  <div class="container mt-4">
+    <h2 class="text-primary mb-4">Confirmar Agendamento</h2>
+
+    <form class="card p-4 shadow-sm" th:action="@{/agendamento/save}" method="post">
+      <input type="hidden" name="agendaId" th:value="${agenda.id}" />
+
+      <div class="alert alert-light border mb-4">
+        <p class="mb-1"><strong>Médico:</strong> <span th:text="${agenda.medico.nome}"></span> (<span th:text="${agenda.medico.crm}"></span>)</p>
+        <p class="mb-1"><strong>Data:</strong> <span th:text="${#temporals.format(agenda.data, 'dd/MM/yyyy')}"></span></p>
+        <p class="mb-0"><strong>Horário:</strong> <span th:text="${agenda.horario}"></span></p>
+      </div>
+
+      <!-- Se quem logou for um Paciente, já preenche automaticamente -->
+      <div th:if="${pacienteLogado != null}" class="mb-3">
+        <label class="form-label">Paciente:</label>
+        <input type="text" class="form-control" th:value="${pacienteLogado.nome}" readonly />
+        <input type="hidden" name="pacienteId" th:value="${pacienteLogado.id}" />
+      </div>
+
+      <!-- Se for ADMIN/GERENTE agendando para um paciente, escolhe na lista -->
+      <div th:if="${pacienteLogado == null}" class="mb-3">
+        <label class="form-label">Selecione o Paciente:</label>
+        <select name="pacienteId" class="form-select" required>
+          <option value="">Selecione...</option>
+          <option th:each="p : ${pacientes}" th:value="${p.id}" th:text="${p.nome + ' (CPF: ' + p.cpf + ')'}"></option>
+        </select>
+      </div>
+
+      <div class="mt-3">
+        <button type="submit" class="btn btn-success">Confirmar Reserva</button>
+        <a th:href="@{/agenda/disponiveis}" class="btn btn-secondary">Voltar</a>
+      </div>
+    </form>
+  </div>
+</main>
+</body>
+</html>

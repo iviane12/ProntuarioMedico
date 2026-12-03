@@ -30,13 +30,17 @@ public class Pessoa  implements java.io.Serializable {
     private String telefone;
 
 
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "id_usuario")
+    private Usuario usuario;
+
+
     public Pessoa(){}
 
     // Getters e Setters
 
 
     public Long getId() {
-
         return id;
     }
 
@@ -58,5 +62,14 @@ public class Pessoa  implements java.io.Serializable {
 
     public void setTelefone(String telefone) {
         this.telefone = telefone;
+    }
+
+
+    public Usuario getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
     }
 }

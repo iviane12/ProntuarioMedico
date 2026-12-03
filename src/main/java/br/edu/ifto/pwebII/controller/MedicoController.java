@@ -1,8 +1,11 @@
 package br.edu.ifto.pwebII.controller;
 
 import br.edu.ifto.pwebII.model.entity.Medico;
+import br.edu.ifto.pwebII.model.entity.Perfil;
 import br.edu.ifto.pwebII.model.repository.MedicoRepository;
+import br.edu.ifto.pwebII.model.repository.PerfilRepository;
 import jakarta.validation.Valid;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.validation.BindingResult;
@@ -17,9 +20,15 @@ import org.springframework.web.servlet.ModelAndView;
 public class MedicoController {
 
     private final MedicoRepository repository;
+    private final PerfilRepository perfilRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public MedicoController(MedicoRepository repository) {
+    public MedicoController(MedicoRepository repository,
+                            PerfilRepository perfilRepository,
+                            PasswordEncoder passwordEncoder) {
         this.repository = repository;
+        this.perfilRepository = perfilRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @GetMapping("/form")
@@ -38,6 +47,14 @@ public class MedicoController {
         if (result.hasErrors()) {
             return new ModelAndView("medico/form");
         }
+
+        if (medico.getUsuario() != null) {
+            medico.getUsuario().setSenha(passwordEncoder.encode(medico.getUsuario().getSenha()));
+            Perfil perfil = perfilRepository.findByNome("MEDICO")
+                    .orElseThrow(() -> new RuntimeException("Perfil MEDICO não encontrado"));
+            medico.getUsuario().adicionarPerfil(perfil);
+        }
+
         repository.save(medico);
         return new ModelAndView("redirect:/medico/list");
     }
@@ -53,6 +70,8 @@ public class MedicoController {
         if (result.hasErrors()) {
             return new ModelAndView("medico/form");
         }
+        Medico existente = repository.buscar(medico.getId());
+        medico.setUsuario(existente.getUsuario());
         repository.update(medico);
         return new ModelAndView("redirect:/medico/list");
     }

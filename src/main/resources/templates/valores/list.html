@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/layout :: layout(~{::head},~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='Valores das Consultas')}"></head>
+<body>
+<main>
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-primary">Gerenciamento de Valores das Consultas</h2>
+            <a th:href="@{/valores/form}" class="btn btn-success">+ Novo / Atualizar Valor</a>
+        </div>
+
+        <div th:if="${sucesso}" class="alert alert-success" th:text="${sucesso}"></div>
+
+        <!-- Tabela 1: Valores Vigentes Atuais -->
+        <h4 class="text-secondary mb-3">Valores Vigentes Atuais por Médico</h4>
+        <table class="table table-bordered table-hover shadow-sm mb-5">
+            <thead class="table-primary">
+            <tr>
+                <th>Médico</th>
+                <th>CRM</th>
+                <th>Início da Vigência</th>
+                <th>Valor Atual</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="v : ${vigentes}">
+                <td th:text="${v.medico.nome}"></td>
+                <td th:text="${v.medico.crm}"></td>
+                <td th:text="${#temporals.format(v.dataInicio, 'dd/MM/yyyy')}"></td>
+                <td class="fw-bold text-success" th:text="'R$ ' + ${#numbers.formatDecimal(v.valor, 1, 'POINT', 2, 'COMMA')}"></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- Filtros do Histórico -->
+        <h4 class="text-secondary mb-3">Histórico Completo de Vigências</h4>
+        <form class="card p-3 mb-4 bg-light shadow-sm" th:action="@{/valores/list}" method="get">
+            <div class="row align-items-end">
+                <div class="col-md-4 mb-2" th:if="${!apenasMedico}">
+                    <label class="form-label">Filtrar por Médico:</label>
+                    <select name="medicoId" class="form-select">
+                        <option value="">Todos os Médicos</option>
+                        <option th:each="m : ${medicos}" th:value="${m.id}" th:text="${m.nome}" th:selected="${m.id == medicoId}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <label class="form-label">Período Início:</label>
+                    <input type="date" name="inicio" class="form-control" th:value="${inicio}" />
+                </div>
+                <div class="col-md-3 mb-2">
+                    <label class="form-label">Período Fim:</label>
+                    <input type="date" name="fim" class="form-control" th:value="${fim}" />
+                </div>
+                <div class="col-md-2 mb-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                    <a th:href="@{/valores/list}" class="btn btn-outline-secondary">Limpar</a>
+                </div>
+            </div>
+        </form>
+
+        <!-- Tabela 2: Histórico -->
+        <table class="table table-striped table-bordered shadow-sm">
+            <thead class="table-dark">
+            <tr>
+                <th>Médico</th>
+                <th>Início Vigência</th>
+                <th>Fim Vigência</th>
+                <th>Valor Praticado</th>
+                <th>Situação</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="h : ${historico}">
+                <td th:text="${h.medico.nome}"></td>
+                <td th:text="${#temporals.format(h.dataInicio, 'dd/MM/yyyy')}"></td>
+                <td th:text="${h.dataFim != null ? #temporals.format(h.dataFim, 'dd/MM/yyyy') : 'Em diante'}"></td>
+                <td th:text="'R$ ' + ${#numbers.formatDecimal(h.valor, 1, 'POINT', 2, 'COMMA')}"></td>
+                <td>
+                    <span th:if="${h.dataFim == null}" class="badge bg-success">VIGENTE</span>
+                    <span th:if="${h.dataFim != null}" class="badge bg-secondary">ENCERRADO</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

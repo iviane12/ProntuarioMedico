@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/layout :: layout(~{::head},~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='Horários Disponíveis')}"></head>
+<body>
+<main>
+  <div class="container mt-4">
+    <h2 class="text-primary mb-4">Horários Disponíveis para Agendamento</h2>
+
+    <div th:if="${sucesso}" class="alert alert-success" th:text="${sucesso}"></div>
+    <div th:if="${erro}" class="alert alert-danger" th:text="${erro}"></div>
+
+    <div th:if="${#lists.isEmpty(agendas)}" class="alert alert-info">
+      Nenhum horário disponível no momento.
+    </div>
+
+    <table th:if="${!#lists.isEmpty(agendas)}" class="table table-striped table-hover table-bordered shadow-sm">
+      <thead class="table-dark">
+      <tr>
+        <th>Médico</th>
+        <th>CRM</th>
+        <th>Data</th>
+        <th>Horário</th>
+        <th class="text-center">Ação</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="a : ${agendas}">
+        <td th:text="${a.medico.nome}"></td>
+        <td th:text="${a.medico.crm}"></td>
+        <td th:text="${#temporals.format(a.data, 'dd/MM/yyyy')}"></td>
+        <td th:text="${a.horario}"></td>
+        <td class="text-center">
+          <a th:href="@{/agendamento/form/{id}(id=${a.id})}" class="btn btn-sm btn-primary">Agendar Horário</a>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

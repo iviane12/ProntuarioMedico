@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/layout :: layout(~{::head},~{::main})}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head(title='Agendamentos')}"></head>
+<body>
+<main>
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-primary">Agendamentos</h2>
+            <a th:href="@{/agenda/disponiveis}" class="btn btn-primary">+ Novo Agendamento</a>
+        </div>
+
+        <div th:if="${sucesso}" class="alert alert-success" th:text="${sucesso}"></div>
+        <div th:if="${erro}" class="alert alert-danger" th:text="${erro}"></div>
+
+        <table class="table table-striped table-hover table-bordered shadow-sm align-middle">
+            <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Paciente</th>
+                <th>Médico</th>
+                <th>Data</th>
+                <th>Horário</th>
+                <th>Situação</th>
+                <th class="text-center">Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="ag : ${agendamentos}">
+                <td th:text="${ag.id}"></td>
+                <td th:text="${ag.paciente.nome}"></td>
+                <td th:text="${ag.agenda.medico.nome}"></td>
+                <td th:text="${#temporals.format(ag.agenda.data, 'dd/MM/yyyy')}"></td>
+                <td th:text="${ag.agenda.horario}"></td>
+                <td>
+                    <span th:if="${ag.status.name() == 'AGENDADO'}" class="badge bg-warning text-dark">AGENDADO</span>
+                    <span th:if="${ag.status.name() == 'REALIZADO'}" class="badge bg-success">REALIZADO</span>
+                    <span th:if="${ag.status.name() == 'CANCELADO'}" class="badge bg-danger">CANCELADO</span>
+                </td>
+                <td class="text-center">
+                    <div th:if="${ag.status.name() == 'AGENDADO'}" class="d-flex justify-content-center gap-2">
+                        <!-- Apenas a Clínica (ADMIN, GERENTE, MEDICO) confirma presença para gerar Consulta -->
+                        <form sec:authorize="hasAnyRole('ADMIN', 'GERENTE', 'MEDICO')"
+                              th:action="@{/agendamento/confirmar/{id}(id=${ag.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success"
+                                    onclick="return window.confirm('Confirmar presença do paciente e registrar a consulta?')">
+                                Confirmar Presença
+                            </button>
+                        </form>
+
+                        <!-- Paciente ou Clínica podem cancelar enquanto estiver AGENDADO -->
+                        <form th:action="@{/agendamento/cancelar/{id}(id=${ag.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                    onclick="return window.confirm('Deseja cancelar este agendamento?')">
+                                Cancelar
+                            </button>
+                        </form>
+                    </div>
+                    <span th:if="${ag.status.name() != 'AGENDADO'}" class="text-muted small">Concluído</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

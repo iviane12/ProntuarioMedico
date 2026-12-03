@@ -6,12 +6,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -22,14 +18,41 @@ public class SecurityConfiguration {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
+                        // 1. Recursos estáticos públicos
                         .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()
-                        .requestMatchers("/consulta/form", "/consulta/save").permitAll()
-                        .requestMatchers("/consulta/list").hasRole("ADMIN")
+
+                        // 2. Cadastro público de paciente
+                        .requestMatchers("/paciente/form").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/paciente/save").permitAll()
+
+                        // 3. Exclusivo ADMIN: gestão completa de Médicos e exclusão de Pacientes
+                        .requestMatchers("/medico/**", "/paciente/remove/**").hasRole("ADMIN")
+
+                        // 4. ADMIN e GERENTE: listar e editar Pacientes
+                        .requestMatchers("/paciente/list", "/paciente/edit/**", "/paciente/update").hasAnyRole("ADMIN", "GERENTE")
+
+                        // 5. Valores das Consultas: ADMIN, GERENTE (secretaria) e MEDICO
+                        .requestMatchers("/valores/**").hasAnyRole("ADMIN", "GERENTE", "MEDICO")
+
+                        // 6. Agenda: visualizar disponíveis é liberado para PACIENTE, ADMIN e GERENTE; cadastrar/gerenciar agenda é para MEDICO, ADMIN, GERENTE
+                        .requestMatchers("/agenda/disponiveis").hasAnyRole("PACIENTE", "ADMIN", "GERENTE", "MEDICO")
+                        .requestMatchers("/agenda/form", "/agenda/save", "/agenda/list", "/agenda/remove/**").hasAnyRole("MEDICO", "ADMIN", "GERENTE")
+
+                        // 7. Agendamentos: apenas PACIENTE, ADMIN e GERENTE reservam horário; MEDICO apenas visualiza e confirma os seus
+                        .requestMatchers("/agendamento/form/**", "/agendamento/save").hasAnyRole("PACIENTE", "ADMIN", "GERENTE")
+                        .requestMatchers("/agendamento/confirmar/**").hasAnyRole("ADMIN", "GERENTE", "MEDICO")
+                        .requestMatchers("/agendamento/**").hasAnyRole("PACIENTE", "ADMIN", "GERENTE", "MEDICO")
+
+                        // 8. Consultas: PACIENTE pode apenas visualizar suas próprias consultas (/consulta/list); gestão completa apenas pela clínica
+                        .requestMatchers(HttpMethod.GET, "/consulta/list").hasAnyRole("PACIENTE", "ADMIN", "GERENTE", "MEDICO")
+                        .requestMatchers("/consulta/**").hasAnyRole("ADMIN", "GERENTE", "MEDICO")
+
+                        // 9. Qualquer outra rota exige autenticação
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
                         .loginPage("/login")
-                        .defaultSuccessUrl("/consulta/list", true)
+                        .defaultSuccessUrl("/", true)
                         .permitAll()
                 )
                 .logout(logout -> logout
@@ -39,19 +62,6 @@ public class SecurityConfiguration {
                 .rememberMe(withDefaults());
 
         return http.build();
-    }
-
-    @Bean
-    public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
-        UserDetails user = User.withUsername("usuario")
-                .password(passwordEncoder.encode("123"))
-                .roles("PACIENTE")
-                .build();
-        UserDetails admin = User.withUsername("admin")
-                .password(passwordEncoder.encode("1212"))
-                .roles("ADMIN", "USER")
-                .build();
-        return new InMemoryUserDetailsManager(user, admin);
     }
 
     @Bean

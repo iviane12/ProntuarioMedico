@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/layout :: layout(~{::head},~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='Cadastrar / Atualizar Valor de Consulta')}"></head>
+<body>
+<main>
+    <div class="container mt-4">
+        <h2 class="text-primary mb-4">Cadastrar / Atualizar Valor da Consulta</h2>
+
+        <div th:if="${erro}" class="alert alert-danger" th:text="${erro}"></div>
+
+        <form class="card p-4 shadow-sm" th:action="@{/valores/save}" th:object="${valorConsulta}" method="post">
+            <div class="row">
+                <!-- Se for MEDICO logado, o nome já vem preenchido e travado automaticamente -->
+                <div class="col-md-4 mb-3" th:if="${apenasMedico and medicoLogado != null}">
+                    <label class="form-label">Médico Responsável:</label>
+                    <input type="text" class="form-control bg-light fw-bold"
+                           th:value="${medicoLogado.nome + ' (' + medicoLogado.crm + ')'}" readonly />
+                    <input type="hidden" th:field="*{medico.id}" />
+                </div>
+
+                <!-- Apenas ADMIN ou GERENTE selecionam o médico -->
+                <div class="col-md-4 mb-3" th:if="${!apenasMedico or medicoLogado == null}">
+                    <label class="form-label">Médico:</label>
+                    <select class="form-select" th:errorclass="is-invalid" th:field="*{medico.id}">
+                        <option value="">Selecione um Médico...</option>
+                        <option th:each="m : ${medicos}" th:value="${m.id}" th:text="${m.nome + ' (' + m.crm + ')'}"></option>
+                    </select>
+                    <span class="invalid-feedback" th:if="${#fields.hasErrors('medico.id')}" th:errors="*{medico.id}"></span>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Valor da Consulta (R$):</label>
+                    <input type="number" step="0.01" min="1" class="form-control" th:errorclass="is-invalid" th:field="*{valor}" placeholder="Ex: 180.00" />
+                    <span class="invalid-feedback" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></span>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Início da Vigência:</label>
+                    <input type="date" class="form-control" th:errorclass="is-invalid" th:field="*{dataInicio}" />
+                    <span class="invalid-feedback" th:if="${#fields.hasErrors('dataInicio')}" th:errors="*{dataInicio}"></span>
+                </div>
+            </div>
+
+            <div class="alert alert-info mt-2 mb-3">
+                Se o médico já possuir um valor vigente atual, a vigência anterior será encerrada automaticamente no dia anterior à nova data de início, mantendo todo o histórico preservado.
+            </div>
+
+            <div>
+                <button type="submit" class="btn btn-primary">Salvar Valor</button>
+                <a th:href="@{/valores/list}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

@@ -24,6 +24,13 @@ public class MedicoRepository {
         return em.find(Medico.class, id);
     }
 
+    public Medico buscarPorUsuario(String login) {
+        List<Medico> lista = em.createQuery("from Medico m where m.usuario.usuario = :login", Medico.class)
+                .setParameter("login", login)
+                .getResultList();
+        return lista.isEmpty() ? null : lista.get(0);
+    }
+
     public List<Medico> listar() {
         Query query = em.createQuery("from Medico");
         return query.getResultList();

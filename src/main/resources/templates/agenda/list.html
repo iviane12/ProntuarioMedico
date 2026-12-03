@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/layout :: layout(~{::head},~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='Agenda dos Médicos')}"></head>
+<body>
+<main>
+  <div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="text-primary">Agenda da Clínica</h2>
+      <a th:href="@{/agenda/form}" class="btn btn-success">+ Novo Horário</a>
+    </div>
+
+    <div th:if="${sucesso}" class="alert alert-success" th:text="${sucesso}"></div>
+    <div th:if="${erro}" class="alert alert-danger" th:text="${erro}"></div>
+
+    <table class="table table-striped table-hover table-bordered shadow-sm">
+      <thead class="table-dark">
+      <tr>
+        <th>ID</th>
+        <th>Médico</th>
+        <th>CRM</th>
+        <th>Data</th>
+        <th>Horário</th>
+        <th>Situação</th>
+        <th class="text-center">Ações</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="a : ${agendas}">
+        <td th:text="${a.id}"></td>
+        <td th:text="${a.medico.nome}"></td>
+        <td th:text="${a.medico.crm}"></td>
+        <td th:text="${#temporals.format(a.data, 'dd/MM/yyyy')}"></td>
+        <td th:text="${a.horario}"></td>
+        <td>
+          <span th:if="${a.status.name() == 'DISPONIVEL'}" class="badge bg-success">DISPONÍVEL</span>
+          <span th:if="${a.status.name() == 'AGENDADO'}" class="badge bg-warning text-dark">AGENDADO</span>
+        </td>
+        <td class="text-center">
+          <a th:if="${a.status.name() == 'DISPONIVEL'}"
+             onclick="return window.confirm('Remover este horário livre?')"
+             th:href="@{/agenda/remove/{id}(id=${a.id})}" class="btn btn-sm btn-danger">Remover</a>
+          <span th:if="${a.status.name() == 'AGENDADO'}" class="text-muted small">Reservado</span>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

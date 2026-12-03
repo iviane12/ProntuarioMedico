@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/layout :: layout(~{::head},~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(title='Cadastrar Horários na Agenda')}"></head>
+<body>
+<main>
+    <div class="container mt-4">
+        <h2 class="text-primary mb-4">Disponibilizar Horários na Agenda</h2>
+
+        <div th:if="${erro}" class="alert alert-danger" th:text="${erro}"></div>
+
+        <form class="card p-4 shadow-sm" th:action="@{/agenda/save}" method="post">
+            <div class="row">
+                <!-- Se for MEDICO logado, o nome já vem preenchido e travado automaticamente -->
+                <div class="col-md-6 mb-3" th:if="${apenasMedico and medicoLogado != null}">
+                    <label class="form-label">Médico Responsável:</label>
+                    <input type="text" class="form-control bg-light fw-bold"
+                           th:value="${medicoLogado.nome + ' (' + medicoLogado.crm + ')'}" readonly />
+                    <input type="hidden" name="medicoId" th:value="${medicoLogado.id}" />
+                </div>
+
+                <!-- Apenas ADMIN ou GERENTE selecionam o médico -->
+                <div class="col-md-6 mb-3" th:if="${!apenasMedico or medicoLogado == null}">
+                    <label class="form-label">Médico:</label>
+                    <select name="medicoId" class="form-select" required>
+                        <option value="">Selecione um Médico...</option>
+                        <option th:each="m : ${medicos}" th:value="${m.id}"
+                                th:text="${m.nome + ' (' + m.crm + ')'}"></option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Data do Atendimento:</label>
+                    <input type="date" name="data" class="form-control" required />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Horário Inicial:</label>
+                    <input type="time" name="horaInicio" class="form-control" value="08:00" required />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Horário Final:</label>
+                    <input type="time" name="horaFim" class="form-control" value="12:00" required />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Duração de Cada Consulta:</label>
+                    <select name="intervaloMinutos" class="form-select" required>
+                        <option value="15">15 minutos</option>
+                        <option value="20">20 minutos</option>
+                        <option value="30" selected>30 minutos</option>
+                        <option value="40">40 minutos</option>
+                        <option value="60">1 hora (60 min)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="alert alert-info mt-2 mb-3">
+                O sistema gerará automaticamente todos os horários disponíveis entre o horário inicial e final conforme a duração escolhida.
+            </div>
+
+            <div>
+                <button type="submit" class="btn btn-primary">Gerar Horários na Agenda</button>
+                <a th:href="@{/agenda/list}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

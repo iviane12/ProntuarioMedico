@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html th:replace="~{fragments/layout :: layout(~{::head},~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<html th:replace="~{fragments/layout :: layout(~{::head},~{::main})}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/thymeleaf-extras-springsecurity6">
 
 <head th:replace="~{fragments/head :: head(title='Sistema de Clínica Médica')}"></head>
 
@@ -9,10 +10,22 @@
         <h1 class="display-4 text-primary mb-4">Bem-vindo ao Sistema Clínico</h1>
         <p class="lead">Selecione uma das opções abaixo para gerenciar o sistema:</p>
 
-        <div class="d-flex justify-content-center gap-3 mt-4">
-            <a th:href="@{/paciente/list}" class="btn btn-outline-primary btn-lg">Gerenciar Pacientes</a>
-            <a th:href="@{/medico/list}" class="btn btn-outline-success btn-lg">Gerenciar Médicos</a>
-            <a th:href="@{/consulta/list}" class="btn btn-outline-info btn-lg">Gerenciar Consultas</a>
+        <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+            <a th:href="@{/paciente/list}" class="btn btn-outline-primary btn-lg" sec:authorize="hasAnyRole('ADMIN', 'GERENTE')">Gerenciar Pacientes</a>
+
+            <a th:href="@{/medico/list}" class="btn btn-outline-success btn-lg" sec:authorize="hasRole('ADMIN')">Gerenciar Médicos</a>
+
+            <a th:href="@{/agenda/list}" class="btn btn-outline-dark btn-lg" sec:authorize="hasAnyRole('ADMIN', 'GERENTE', 'MEDICO')">Gerenciar Agenda</a>
+
+            <a th:href="@{/agenda/disponiveis}" class="btn btn-outline-warning btn-lg" sec:authorize="hasAnyRole('PACIENTE', 'ADMIN', 'GERENTE')">Agendar Horário</a>
+
+            <a th:href="@{/agendamento/list}" class="btn btn-outline-secondary btn-lg" sec:authorize="isAuthenticated()">Ver Agendamentos</a>
+
+            <a th:href="@{/consulta/list}" class="btn btn-outline-info btn-lg" sec:authorize="hasRole('PACIENTE')">Minhas Consultas</a>
+
+            <a th:href="@{/consulta/list}" class="btn btn-outline-info btn-lg" sec:authorize="hasAnyRole('ADMIN', 'GERENTE', 'MEDICO')">Consultas Realizadas</a>
+
+            <a th:href="@{/valores/list}" class="btn btn-outline-success btn-lg" sec:authorize="hasAnyRole('ADMIN', 'GERENTE', 'MEDICO')">Valores de Consulta</a>
         </div>
     </div>
 </main>

@@ -4,21 +4,27 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
+// Avisa ao JPA que esta classe é uma entidade e deve virar uma tabela no banco de dados.
 @Entity
 public class Usuario {
 
+    //Cria a tabela usuario com auto-incrementável (primária)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    //Garanta que cada login seja único no atributo úsuario
     @Column(nullable = false, unique = true, length = 50)
     private String usuario;
 
+    //Amazenar a senha criptografada
     @Column(nullable = false, length = 100)
     private String senha;
 
     private boolean ativo = true;
 
+
+// Cria a tabela associativa 'usuario_perfil' ligando 'usuario_id' (esta classe) e 'perfil_id' (Perfil)
     @ManyToMany
     @JoinTable(name = "usuario_perfil",
             joinColumns = @JoinColumn(name = "usuario_id"),

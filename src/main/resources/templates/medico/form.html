@@ -40,6 +40,21 @@
                 </div>
             </div>
 
+            <div th:if="${medico.id == null}">
+                <hr class="my-4" />
+                <h5 class="text-secondary mb-3">Credenciais de Acesso</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Usuário (Login):</label>
+                        <input type="text" class="form-control" th:field="*{usuario.usuario}" required />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Senha:</label>
+                        <input type="password" class="form-control" th:field="*{usuario.senha}" required />
+                    </div>
+                </div>
+            </div>
+
             <div class="mt-3">
                 <button type="submit" class="btn btn-primary">Salvar Médico</button>
                 <a th:href="@{/medico/list}" class="btn btn-secondary">Cancelar</a>

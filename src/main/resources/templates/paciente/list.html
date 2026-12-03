@@ -1,8 +1,7 @@
 <!DOCTYPE html>
-<html th:replace="~{fragments/layout :: layout(~{::head},~{::main})}" xmlns:th="http://www.thymeleaf.org">
-
+<html th:replace="~{fragments/layout :: layout(~{::head},~{::main})}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/thymeleaf-extras-springsecurity6">
 <head th:replace="~{fragments/head :: head(title='Lista de Pacientes')}"></head>
-
 <body>
 <main>
     <div class="container mt-4">
@@ -30,8 +29,12 @@
                 <td th:text="${p.email}"></td>
                 <td th:text="${p.telefone}"></td>
                 <td class="text-center">
+                    <!-- ADMIN e GERENTE podem editar -->
                     <a th:href="@{/paciente/edit/{id}(id=${p.id})}" class="btn btn-sm btn-warning">Editar</a>
-                    <a onclick="return window.confirm('Excluir este paciente?')"
+
+                    <!-- Somente ADMIN vê o botão Excluir -->
+                    <a sec:authorize="hasRole('ADMIN')"
+                       onclick="return window.confirm('Deseja realmente excluir este paciente?')"
                        th:href="@{/paciente/remove/{id}(id=${p.id})}" class="btn btn-sm btn-danger">Excluir</a>
                 </td>
             </tr>
